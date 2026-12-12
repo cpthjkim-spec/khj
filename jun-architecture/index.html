@@ -118,13 +118,13 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <h2 style="margin:16px 0 24px;font-family:'Noto Serif KR',serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.3">무료 상담 신청</h2>
 <p style="margin:0;line-height:1.75;color:#4A443C">남겨 주신 내용을 확인하고 영업일 기준 [응대 시간] 이내에 연락드립니다.</p>
 </div>
-<form style="flex:1 1 400px;min-width:0;display:grid;gap:20px">
-<label style="display:grid;gap:8px;font-size:14px;font-weight:500">이름<input type="text" style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></label>
-<label style="display:grid;gap:8px;font-size:14px;font-weight:500">연락처<input type="tel" style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></label>
-<label style="display:grid;gap:8px;font-size:14px;font-weight:500">공간 유형<select style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"><option>주거</option><option>상업</option><option>부분 시공</option></select></label>
-<label style="display:grid;gap:8px;font-size:14px;font-weight:500">문의 내용<textarea rows="4" style="padding:14px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></textarea></label>
-<button type="button" id="send" style="padding:16px 32px;min-height:48px;background:#7A4B2E;color:#fff;border:0;border-radius:2px;font-size:16px;font-weight:500">상담 신청하기</button>
-<p id="sent" role="status" hidden style="margin:0;color:#1F1D1A;font-weight:500">신청이 접수되었습니다. (데모: 실제로 전송되지 않습니다)</p>
+<form id="inq" style="flex:1 1 400px;min-width:0;display:grid;gap:20px">
+<label style="display:grid;gap:8px;font-size:14px;font-weight:500">이름<input name="name" required maxlength="60" autocomplete="name" type="text" style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></label>
+<label style="display:grid;gap:8px;font-size:14px;font-weight:500">연락처<input name="phone" required minlength="5" maxlength="30" autocomplete="tel" type="tel" style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></label>
+<label style="display:grid;gap:8px;font-size:14px;font-weight:500">공간 유형<select name="space_type" style="padding:14px;min-height:44px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"><option>주거</option><option>상업</option><option>부분 시공</option></select></label>
+<label style="display:grid;gap:8px;font-size:14px;font-weight:500">문의 내용<textarea name="message" required maxlength="2000" rows="4" style="padding:14px;border:1px solid #A89E8F;background:#F4F1EC;box-sizing:border-box;width:100%"></textarea></label>
+<button type="submit" id="send" style="padding:16px 32px;min-height:48px;background:#7A4B2E;color:#fff;border:0;border-radius:2px;font-size:16px;font-weight:500">상담 신청하기</button>
+<p id="sent" role="status" hidden style="margin:0;color:#1F1D1A;font-weight:500"></p>
 </form>
 </section>
 
@@ -140,7 +140,15 @@ input,select,textarea{font-family:inherit;font-size:16px}
 const fs=document.querySelectorAll('.filter'),cs=document.querySelectorAll('.card');
 function setF(f){fs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));cs.forEach(c=>c.hidden=!(f==='all'||c.dataset.cat===f))}
 fs.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.f)));setF('all');
-document.getElementById('send').addEventListener('click',()=>{document.getElementById('sent').hidden=false});
+const SB_URL='https://objrrstmungisdnspwmc.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9ianJyc3RtdW5naXNkbnNwd21jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMjU4MzAsImV4cCI6MjExMjYwMTgzMH0.rH4ei9kaChLQapP4Z43OCH9eXGCCOTqwy_hUQfPhOvg';
+document.getElementById('inq').addEventListener('submit',async e=>{
+e.preventDefault();const f=e.target,b=document.getElementById('send'),m=document.getElementById('sent');
+b.disabled=true;m.hidden=false;m.textContent='보내는 중입니다...';
+const d=Object.fromEntries(new FormData(f));
+try{const r=await fetch(SB_URL+'/rest/v1/inquiries',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:d.name.trim(),phone:d.phone.trim(),space_type:d.space_type,message:d.message.trim()})});
+if(!r.ok)throw new Error(r.status);f.reset();m.textContent='신청이 접수되었습니다. 확인 후 연락드리겠습니다.';}
+catch(err){m.textContent='접수에 실패했습니다. 잠시 후 다시 시도해 주세요.';}
+b.disabled=false;});
 </script>
 </body>
 </html>
