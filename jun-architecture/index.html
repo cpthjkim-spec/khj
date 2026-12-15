@@ -145,6 +145,7 @@ input,select,textarea{font-family:inherit;font-size:16px}
 <strong style="font-size:15px">준건축인테리어를 앱으로 설치</strong>
 <div id="ib-and" hidden style="margin-top:6px">① 크롬으로 열기 › ② 설치 › ③ 완료</div>
 <div id="ib-ios" hidden style="margin-top:6px">사파리 아래의 공유 단추 › 「홈 화면에 추가」</div>
+<div id="ib-hint" hidden style="margin-top:8px;color:#E9E3D9"></div>
 <div style="margin-top:12px;display:flex;gap:8px"><button id="ib-go" type="button" style="padding:10px 16px;min-height:44px;background:#7A4B2E;color:#fff;border:0;border-radius:2px;font-size:14px">설치</button><button id="ib-later" type="button" style="padding:10px 16px;min-height:44px;background:transparent;color:#F4F1EC;border:1px solid #8a8378;border-radius:2px;font-size:14px">나중에</button></div>
 </div>
 <button id="ib-mini" type="button" hidden style="position:fixed;right:12px;bottom:12px;z-index:40;padding:10px 14px;min-height:44px;background:#1F1D1A;color:#F4F1EC;border:0;border-radius:22px;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.3)">앱으로 설치</button>
@@ -177,7 +178,7 @@ function show(){ib.hidden=false;mini.hidden=true}
 function later(){ib.hidden=true;mini.hidden=false;if(!localStorage.getItem(K))localStorage.setItem(K,'later')}
 document.getElementById('ib-later').addEventListener('click',later);
 mini.addEventListener('click',show);
-go.addEventListener('click',async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;later()}});
+go.addEventListener('click',async()=>{if(ev){ev.prompt();await ev.userChoice;ev=null;later()}else{const t=document.getElementById('ib-hint');t.hidden=false;t.textContent='이 브라우저는 바로 설치를 못 합니다. 크롬 오른쪽 위 메뉴(⋮) › 「앱 설치」 또는 「홈 화면에 추가」를 눌러 주세요. 카톡 안에서 열었다면 「크롬에서 열기」를 먼저 눌러 주세요.'}});
 if(localStorage.getItem(K)==='installed')return;
 if(localStorage.getItem(K)==='later')mini.hidden=false;else setTimeout(show,1200);
 })();
